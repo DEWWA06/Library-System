@@ -1,0 +1,371 @@
+CLASS Author
+
+    DECLARE firstName AS STRING
+    DECLARE familyName AS STRING
+    DECLARE nationality AS STRING
+    DECLARE birthYear AS INTEGER
+
+    METHOD Author(firstName AS STRING, familyName AS STRING, nationality AS STRING, birthYear AS INTEGER)
+        SET this.firstName = firstName
+        SET this.familyName = familyName
+        SET this.nationality = nationality
+        SET this.birthYear = birthYear
+    END METHOD
+
+    METHOD Author(author AS Author)
+        SET this.firstName = author.getFirstName()
+        SET this.familyName = author.getFamilyName()
+        SET this.nationality = author.getNationality()
+        SET this.birthYear = author.getBirthYear()
+    END METHOD
+
+    METHOD Author()
+        SET this.firstName = "David"
+        SET this.familyName = "McMeekin"
+        SET this.nationality = "Aust"
+        SET this.birthYear = 1990
+    END METHOD
+
+    METHOD getFirstName() RETURNS STRING
+        RETURN this.firstName
+    END METHOD
+
+    METHOD getFamilyName() RETURNS STRING
+        RETURN this.familyName
+    END METHOD
+
+    METHOD getNationality() RETURNS STRING
+        RETURN this.nationality
+    END METHOD
+
+    METHOD getBirthYear() RETURNS INTEGER
+        RETURN this.birthYear
+    END METHOD
+
+    METHOD setFirstName(firstName AS STRING)
+        IF firstName IS NOT NULL AND firstName IS NOT EMPTY THEN
+            SET this.firstName = firstName
+    END METHOD
+
+    METHOD setFamilyName(familyName AS STRING)
+        IF familyName IS NOT NULL AND familyName IS NOT EMPTY THEN
+            SET this.familyName = familyName
+    END METHOD
+
+    METHOD setNationality(nationality AS STRING)
+        IF nationality IS NOT NULL AND nationality IS NOT EMPTY THEN
+            SET this.nationality = nationality
+    END METHOD
+
+    METHOD setBirthYear(birthYear AS INTEGER)
+        IF birthYear > 0 THEN
+            SET this.birthYear = birthYear
+    END METHOD
+
+    METHOD toString() RETURNS STRING
+        RETURN this.firstName + " " + this.familyName + " Nationality: " + this.nationality + " Born: " + this.birthYear
+    END METHOD
+
+END CLASS
+
+
+CLASS Book
+
+    DECLARE title AS STRING
+    DECLARE isbn AS STRING
+    DECLARE ebook AS BOOLEAN
+    DECLARE year AS INTEGER
+    DECLARE edition AS INTEGER
+    DECLARE authors AS LIST OF Author
+
+    METHOD Book(title AS STRING, isbn AS STRING, ebook AS BOOLEAN, year AS INTEGER, edition AS INTEGER, authors AS LIST OF Author)
+        SET this.title = title
+        SET this.isbn = isbn
+        SET this.ebook = ebook
+        SET this.year = year
+        SET this.edition = edition
+        SET this.authors = authors
+    END METHOD
+
+    METHOD getTitle() RETURNS STRING
+        RETURN this.title
+    END METHOD
+
+    METHOD getIsbn() RETURNS STRING
+        RETURN this.isbn
+    END METHOD
+
+    METHOD isEbook() RETURNS BOOLEAN
+        RETURN this.ebook
+    END METHOD
+
+    METHOD getYear() RETURNS INTEGER
+        RETURN this.year
+    END METHOD
+
+    METHOD getEdition() RETURNS INTEGER
+        RETURN this.edition
+    END METHOD
+
+    METHOD getAuthors() RETURNS LIST OF Author
+        RETURN this.authors
+    END METHOD
+
+    METHOD setTitle(title AS STRING)
+        IF title IS NOT NULL AND title IS NOT EMPTY THEN
+            SET this.title = title
+    END METHOD
+
+    METHOD setIsbn(isbn AS STRING)
+        IF isbn IS NOT NULL AND isbn IS NOT EMPTY THEN
+            SET this.isbn = isbn
+    END METHOD
+
+    METHOD setEbook(ebook AS BOOLEAN)
+        SET this.ebook = ebook
+    END METHOD
+
+    METHOD setYear(year AS INTEGER)
+        IF year > 0 THEN
+            SET this.year = year
+    END METHOD
+
+    METHOD setEdition(edition AS INTEGER)
+        IF edition > 0 THEN
+            SET this.edition = edition
+    END METHOD
+
+    METHOD hasAuthor(authorName AS STRING) RETURNS BOOLEAN
+        FOR EACH author IN this.authors
+            IF author IS NOT NULL AND author.getFamilyName().equalsIgnoreCase(authorName) THEN
+                RETURN TRUE
+        RETURN FALSE
+    END METHOD
+
+    METHOD toCSVString() RETURNS STRING
+        DECLARE csv AS STRING
+        SET csv = this.title + ","
+        
+        FOR EACH author IN this.authors
+            IF author IS NOT NULL THEN
+                csv += author.getFamilyName() + "," + author.getFirstName() + "," + author.getNationality() + "," + author.getBirthYear() + ","
+            ELSE
+                csv += ",,,,,"  
+        
+        csv += this.year + "," + this.isbn + "," + this.ebook + "," + this.edition
+
+        RETURN csv
+    END METHOD
+
+    METHOD toString() RETURNS STRING
+        DECLARE result AS STRING
+        SET result = "Title: " + this.title + "\nPublished: " + this.year + "\nISBN: " + this.isbn + "\neBook: " + this.ebook + "\nEdition: " + this.edition + "\n"
+        
+        FOR EACH author IN this.authors
+            IF author IS NOT NULL THEN
+                result += "Name: " + author.getFirstName() + " " + author.getFamilyName() + ", Nationality: " + author.getNationality() + ", Born: " + author.getBirthYear() + " "
+        END FOR
+
+        RETURN result
+    END METHOD
+
+END CLASS
+
+
+CLASS Library
+
+    DECLARE choice AS INTEGER
+    DECLARE books AS ARRAY OF Book[20]
+    
+    CALL loadBooksFromFile(books) 
+    DECLARE reader AS BufferedReader
+
+    DO
+        DISPLAY "******************************************************************************* "
+        DISPLAY "                           Welcome to the Library                                 "
+        DISPLAY "******************************************************************************* "
+        DISPLAY "\t> 1. View all books"
+        DISPLAY "\t> 2. View ebooks"
+        DISPLAY "\t> 3. View non-ebooks"
+        DISPLAY "\t> 4. View an author's books"
+        DISPLAY "\t> 5. Add book"
+        DISPLAY "\t> 6. Edit book"
+        DISPLAY "\t> 7. Exit"
+        DISPLAY "******************************************************************************* "
+
+        TRY
+            PROMPT "Your choice: "
+            INPUT choice
+
+            IF choice = 1 THEN
+                CALL viewAllBooks(books)
+            ELSE IF choice = 2 THEN
+                CALL viewEbooks(books)
+            ELSE IF choice = 3 THEN
+                CALL viewNonEbooks(books)
+            ELSE IF choice = 4 THEN
+                PROMPT "Enter author's family name: "
+                INPUT authorName
+                CALL viewAuthorsBooks(books, authorName)
+            ELSE IF choice = 5 THEN
+                CALL addBook(books, reader)
+            ELSE IF choice = 6 THEN
+                CALL editBook(books, reader)
+            ELSE IF choice = 7 THEN
+                CALL saveBooksToFile(books)
+                DISPLAY "Exiting the library system. Goodbye!"
+            ELSE
+                DISPLAY "Invalid choice. Please try again."
+            
+
+        CATCH IOException OR NumberFormatException
+            DISPLAY "Error: Please enter a valid choice."
+
+    WHILE choice != 7
+
+END PROGRAM
+
+
+METHOD loadBooksFromFile(books AS ARRAY OF Book)
+    DECLARE line AS STRING
+    DECLARE index AS INTEGER = 0
+
+    TRY
+        OPEN "StartingDataFile.csv" FOR reading
+        READ line 
+
+        WHILE NOT END OF FILE
+            READ line
+            SPLIT line INTO data[]
+
+            IF LENGTH(data) >= 17 THEN
+                TRY
+                    DECLARE title AS STRING = data[0]
+                    DECLARE isbn AS STRING = data[14]
+                    DECLARE ebook AS BOOLEAN = BOOLEAN(data[15])
+                    DECLARE year AS INTEGER = INTEGER(data[13])
+                    DECLARE edition AS INTEGER = INTEGER(data[16])
+                    
+                    DECLARE author1 AS Author = new Author(data[1], data[2], data[3], INTEGER(data[4]))
+                    DECLARE author2 AS Author = (data[5] NOT EMPTY) ? new Author(data[5], data[6], data[7], INTEGER(data[8])) : NULL
+                    DECLARE author3 AS Author = (data[9] NOT EMPTY) ? new Author(data[9], data[10], data[11], INTEGER(data[12])) : NULL
+
+                    books[index] = new Book(title, isbn, ebook, year, edition, author1, author2, author3)
+                    index = index + 1
+
+                CATCH NumberFormatException
+                    DISPLAY "Error parsing number in the CSV file."
+            ELSE
+                DISPLAY "Incorrect data format in CSV file. Skipping line."
+
+    CATCH IOException
+        DISPLAY "Error loading books from file."
+END METHOD
+
+
+METHOD viewAllBooks(books AS ARRAY OF Book)
+    DISPLAY "-----View all Books-----"
+    FOR EACH book IN books
+        IF book IS NOT NULL THEN
+            DISPLAY book
+END METHOD
+
+
+METHOD viewEbooks(books AS ARRAY OF Book)
+    DISPLAY "-----View all eBooks-----"
+    FOR EACH book IN books
+        IF book IS NOT NULL AND book.isEbook() THEN
+            DISPLAY book
+END METHOD
+
+
+METHOD viewNonEbooks(books AS ARRAY OF Book)
+    DISPLAY "-----View all NonEbooks-----"
+    FOR EACH book IN books
+        IF book IS NOT NULL AND NOT book.isEbook() THEN
+            DISPLAY book
+END METHOD
+
+
+METHOD viewAuthorsBooks(books AS ARRAY OF Book, authorName AS STRING)
+    FOR EACH book IN books
+        IF book IS NOT NULL AND book.hasAuthor(authorName) THEN
+            DISPLAY book
+END METHOD
+
+
+METHOD addBook(books AS ARRAY OF Book, reader AS BufferedReader)
+    TRY
+        DISPLAY "-----Add Books-----"
+        PROMPT "Enter book title: "
+        INPUT title
+
+        PROMPT "Enter ISBN: "
+        INPUT isbn
+
+        PROMPT "Is it an eBook (YES/NO): "
+        INPUT ebook
+
+        PROMPT "Enter the year of publication: "
+        INPUT year
+
+        PROMPT "Enter the edition: "
+        INPUT edition
+
+        PROMPT "Enter author 1 family name: "
+        INPUT author1Family
+        PROMPT "Enter author 1 first name: "
+        INPUT author1First
+        PROMPT "Enter author 1 nationality: "
+        INPUT author1Nationality
+        PROMPT "Enter author 1 year of birth: "
+        INPUT author1DOB
+
+        DECLARE author2 AS Author = NULL
+        DECLARE author3 AS Author = NULL
+        PROMPT "Do you want to add a second author? (YES/NO): "
+        IF INPUT equals "YES" THEN
+
+        FOR i FROM 0 TO LENGTH(books) - 1
+            IF books[i] IS NULL THEN
+                books[i] = new Book(title, isbn, ebook, year, edition, author1, author2, author3)
+                DISPLAY "Book added successfully!"
+                BREAK
+
+    CATCH NumberFormatException
+        DISPLAY "Invalid Input. Please try again."
+END METHOD
+
+
+METHOD editBook(books AS ARRAY OF Book, reader AS BufferedReader)
+    DISPLAY "-----Edit Books-----"
+    PROMPT "Enter ISBN of the book to edit: "
+    INPUT isbnToEdit
+
+    FOR EACH book IN books
+        IF book IS NOT NULL AND book.getIsbn() = isbnToEdit THEN
+            DISPLAY "Current details: " + book
+
+            DISPLAY "Book details updated successfully!"
+            RETURN
+    DISPLAY "Book with ISBN not found."
+END METHOD
+
+
+METHOD saveBooksToFile(books AS ARRAY OF Book)
+    DISPLAY "-----Saving Books-----"
+    TRY
+        OPEN "StartingDataFile.csv" FOR writing
+        WRITE header row to CSV
+
+        FOR EACH book IN books
+            IF book IS NOT NULL THEN
+                WRITE book.toCSVString() to CSV
+
+    CATCH IOException
+        DISPLAY "Error saving books to file."
+
+END METHOD
+
+
+
